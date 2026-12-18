@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZynkKart — Kirana & Fast Food</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #F4F6F9; color: #171A21; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+
+    /* Entry Splash */
+    #splash {
+      position: fixed; inset: 0; z-index: 5000;
+      background: linear-gradient(160deg, #F8CB46 0%, #FDE047 55%, #0C831F 190%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      animation: splashFade 0.4s ease 1.2s forwards;
+    }
+    @keyframes splashFade { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .logo-box {
+      width: 98px; height: 98px; border-radius: 28px; background: #0C831F; color: #F8CB46;
+      display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900;
+      box-shadow: 0 18px 36px rgba(12,131,31,0.35);
+      animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn { from { transform: scale(0.5) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    .splash-h { margin: 16px 0 6px; font-size: 34px; font-weight: 900; letter-spacing: -0.03em; }
+    .splash-h span { color: #0C831F; }
+    .splash-tag { background: #fff; color: #0C831F; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 999px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 14px; left: 50%; transform: translate(-50%, -180%);
+      background: #171A21; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 4500; transition: transform 0.22s ease; max-width: 92vw; text-align: center;
+    }
+    #toast.show { transform: translate(-50%, 0); }
+
+    /* Auth */
+    #authSec {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 16px;
+      background: linear-gradient(180deg, #F8CB46 0 220px, #F4F6F9 220px 100%);
+    }
+    .auth-card {
+      width: 100%; max-width: 420px; background: #fff; border: 1px solid #E5E7EB;
+      border-radius: 24px; padding: 22px 20px; box-shadow: 0 16px 36px rgba(0,0,0,0.09);
+    }
+    .auth-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .sq { width: 44px; height: 44px; border-radius: 13px; background: #F8CB46; color: #0C831F; font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+    .auth-card h1 { margin: 0; font-size: 24px; font-weight: 900; }
+    .auth-card h1 span { color: #0C831F; }
+    .muted { color: #686B78; font-size: 12px; }
+    .lbl { display: block; font-size: 12px; font-weight: 700; color: #374151; margin: 12px 0 4px; }
+    .phone-wrap { display: flex; align-items: center; background: #F9FAFB; border: 1.5px solid #D1D5DB; border-radius: 12px; overflow: hidden; }
+    .prefix { padding: 11px 12px; font-size: 13px; font-weight: 800; color: #0C831F; background: #EEF2F6; border-right: 1px solid #D1D5DB; }
+    .phone-wrap input { border: none !important; background: transparent !important; flex: 1; }
+    input, select, textarea {
+      width: 100%; border: 1.5px solid #D1D5DB; border-radius: 12px; padding: 11px 12px;
+      font-size: 14px; font-family: inherit; background: #F9FAFB; color: #171A21; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #0C831F; background: #fff; }
+    .btn-g {
+      width: 100%; border: none; border-radius: 13px; padding: 13px 16px; margin-top: 14px;
+      font-size: 15px; font-weight: 800; color: #fff; background: #0C831F; cursor: pointer;
+    }
+    .btn-r { border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* App */
+    #appSec { display: none; padding-bottom: 104px; }
+    .topbar { position: sticky; top: 0; z-index: 60; background: #F8CB46; border-bottom: 1px solid #EAB308; }
+    .top-in { max-width: 1020px; margin: 0 auto; padding: 10px 14px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+    .brand-t { font-size: 18px; font-weight: 900; line-height: 1.05; }
+    .brand-t span { color: #0C831F; }
+    .navs { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill { border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #171A21; border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .num { background: #0C831F; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 10px; }
+    .search-in { max-width: 1020px; margin: 0 auto; padding: 2px 14px 10px; }
+    .search-box { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; padding: 8px 12px; }
+    .search-box input { border: none; background: transparent; padding: 0; flex: 1; font-size: 13px; }
+
+    .cats { background: #fff; border-bottom: 1px solid #E5E7EB; }
+    .cats-in { max-width: 1020px; margin: 0 auto; padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto; }
+    .chip { flex: 0 0 auto; border: 1px solid #D1D5DB; background: #F4F6F9; color: #374151; border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: #0C831F; color: #fff; border-color: #0C831F; }
+
+    .main { max-width: 1020px; margin: 0 auto; padding: 12px 14px 0; }
+    .hero {
+      background: linear-gradient(135deg, #0C831F 0%, #16A34A 70%, #F8CB46 160%);
+      color: #fff; border-radius: 18px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .hero h2 { margin: 5px 0 2px; font-size: 18px; }
+    .live { margin-top: 10px; background: #FFFBEB; border: 1.5px solid #F8CB46; border-radius: 14px; padding: 11px 14px; display: none; justify-content: space-between; align-items: center; cursor: pointer; }
+    .sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; }
+    .sec-h h3 { margin: 0; font-size: 16px; font-weight: 900; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+    .card { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .img-box { position: relative; height: 112px; border-radius: 12px; overflow: hidden; background: #F3F4F6; margin-bottom: 8px; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag { position: absolute; top: 6px; left: 6px; background: #F8CB46; color: #171A21; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
+    .p-name { font-size: 13px; font-weight: 800; margin: 0 0 2px; }
+    .p-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
+    .add { border: 1.5px solid #0C831F; background: #F0FDF4; color: #0C831F; border-radius: 9px; padding: 5px 13px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .qty { display: inline-flex; align-items: center; background: #0C831F; color: #fff; border-radius: 9px; overflow: hidden; }
+    .qty button { border: none; background: transparent; color: #fff; width: 26px; height: 28px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .qty span { min-width: 18px; text-align: center; font-size: 12px; font-weight: 800; }
+
+    #cartBarWrap { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 70; padding: 0 14px; display: none; }
+    .cart-bar { max-width: 992px; width: 100%; margin: 0 auto; background: #0C831F; color: #fff; border: none; border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 12px 26px rgba(12,131,31,0.35); }
+
+    .modal { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.58); display: none; align-items: flex-end; justify-content: center; }
+    @media (min-width: 700px) { .modal { align-items: center; padding: 18px; } }
+    .sheet { width: 100%; max-width: 540px; max-height: 88vh; background: #fff; border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+    @media (min-width: 700px) { .sheet { border-radius: 22px; } }
+    .sheet-sm { max-width: 420px; }
+    .s-hd { padding: 14px 16px; border-bottom: 1px solid #E5E7EB; background: #F9FAFB; display: flex; justify-content: space-between; align-items: center; }
+    .s-hd h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .x { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #E5E7EB; background: #fff; font-weight: 800; cursor: pointer; }
+    .s-bd { padding: 16px; overflow-y: auto; flex: 1; }
+    .s-ft { padding: 14px 16px 18px; border-top: 1px solid #E5E7EB; background: #F9FAFB; }
+    .box { background: #F4F6F9; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .tabs { display: flex; border-bottom: 1px solid #E5E7EB; background: #F9FAFB; }
+    .tab { flex: 1; border: none; background: transparent; color: #686B78; padding: 11px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { color: #0C831F; background: #fff; border-bottom: 2.5px solid #0C831F; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-val { font-size: 18px; font-weight: 900; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="logo-box">Z⚡</div>
+    <div class="splash-h">Zynk<span>Kart</span></div>
+    <div class="splash-tag">Kirana • Zepto-Fast • Hot Food</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Login -->
+  <section id="authSec">
+    <div class="auth-card">
+      <div class="auth-hd">
+        <div class="sq">Z⚡</div>
+        <div>
+          <h1>Zynk<span>Kart</span></h1>
+          <div class="muted">Blinkit Style • Kirana &amp; Fast Food</div>
+        </div>
+      </div>
+      <div class="muted">Mobile number aur email daalo — turant andar jaoge.</div>
+
+      <label class="lbl" for="inPhone">Mobile Number (+91)</label>
+      <div class="phone-wrap">
+        <span class="prefix">+91</span>
+        <input id="inPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="9876543210" />
+      </div>
+
+      <label class="lbl" for="inEmail">Email Address</label>
+      <input id="inEmail" type="email" placeholder="name@example.com" />
+
+      <label class="lbl" for="inName">Your Name (Optional)</label>
+      <input id="inName" type="text" placeholder="Your Name" />
+
+      <button type="button" class="btn-g" onclick="zkEnterApp()">Continue to ZynkKart →</button>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <div id="appSec">
+    <header class="topbar">
+      <div class="top-in">
+        <div class="brand" onclick="zkSecretTap()">
+          <div class="sq" style="width:36px;height:36px;font-size:17px;background:#0C831F;color:#F8CB46;">Z⚡</div>
+          <div>
+            <div class="brand-t">Zynk<span>Kart</span></div>
+            <div style="font-size:11px;font-weight:800;">10 mins delivery</div>
+          </div>
+        </div>
+        <div class="navs">
+          <button type="button" class="pill" onclick="zkOpenModal('mNotif')">Alerts <span id="notifCnt" class="num">1</span></button>
+          <button type="button" class="pill" onclick="zkOpenOrders()">Orders</button>
+          <button type="button" class="pill" onclick="zkOpenModal('mHelp')">Support</button>
+          <button type="button" class="pill" onclick="zkOpenModal('mAcc')"><span id="accShort">Account</span></button>
+        </div>
+      </div>
+      <div class="search-in">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="inSearch" type="search" placeholder="Search burger, momos, atta, dal, milk..." oninput="zkRenderGrid()" />
+        </div>
+      </div>
+    </header>
+
+    <div class="cats"><div id="catBar" class="cats-in"></div></div>
+
+    <main class="main">
+      <div class="hero">
+        <div>
+          <span style="background:#F8CB46;color:#171A21;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">ZYNKKART EXPRESS</span>
+          <h2>Kirana &amp; Hot Fast Food</h2>
+          <div style="font-size:12px;">Fresh groceries &amp; meals delivered fast</div>
+        </div>
+        <div style="background:#fff;color:#0C831F;font-weight:900;font-size:12px;padding:9px 12px;border-radius:12px;">10 MIN</div>
+      </div>
+
+      <div id="liveBanner" class="live" onclick="zkOpenOrders()">
+        <div>
+          <div id="liveTitle" style="font-weight:800;font-size:13px;">Active Order</div>
+          <div id="liveSub" class="muted">Tap to track</div>
+        </div>
+        <span style="color:#0C831F;font-weight:900;font-size:12px;">Track →</span>
+      </div>
+
+      <div class="sec-h">
+        <h3 id="secTitle">All Items</h3>
+        <span id="secCount" class="muted"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+    </main>
+
+    <div id="cartBarWrap">
+      <button type="button" class="cart-bar" onclick="zkOpenCart()">
+        <div style="text-align:left;">
+          <strong id="cartQty" style="font-size:13px;">0 ITEMS</strong>
+          <div id="cartAmt" style="font-size:13px;font-weight:900;">Rs 0</div>
+        </div>
+        <div style="font-weight:900;font-size:14px;">View Cart →</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="mNotif" class="modal"><div class="sheet sheet-sm"><div class="s-hd"><h3>Notifications</h3><button class="x" onclick="zkClose('mNotif')">✕</button></div><div id="bNotif" class="s-bd"></div></div></div>
+  <div id="mHelp" class="modal"><div class="sheet sheet-sm"><div class="s-hd"><h3>Customer Support</h3><button class="x" onclick="zkClose('mHelp')">✕</button></div><div class="s-bd"><div class="box"><strong>Order issue?</strong><div class="muted">Ticket bhejo, yahan save ho jayega.</div></div><select id="helpTopic"><option>Delivery Delay</option><option>Missing / Damaged Item</option><option>Payment Query</option></select><textarea id="helpMsg" rows="3" placeholder="Problem likho..." style="margin-top:8px;"></textarea><button type="button" class="btn-g" onclick="zkSendHelp()">Send Support Request</button><div id="helpList" style="margin-top:12px;"></div></div></div></div>
+  <div id="mAcc" class="modal"><div class="sheet sheet-sm"><div class="s-hd"><h3>My Account</h3><button class="x" onclick="zkClose('mAcc')">✕</button></div><div class="s-bd"><div class="box"><div id="accName" style="font-weight:800;">User</div><div id="accPhone" style="color:#0C831F;font-weight:700;margin-top:3px;">+91</div><div id="accEmail" class="muted"></div></div><button type="button" class="btn-r" style="width:100%;" onclick="zkLogout()">Log Out</button></div></div></div>
+  <div id="mCart" class="modal"><div class="sheet"><div class="s-hd"><h3>Checkout Cart</h3><button class="x" onclick="zkClose('mCart')">✕</button></div><div id="bCart" class="s-bd"></div><div id="fCart" class="s-ft"><label class="lbl" style="margin-top:0;">Delivery Address</label><textarea id="inAddr" rows="2" placeholder="House no., street, landmark..."></textarea><div style="margin-top:10px;font-size:13px;"><div style="display:flex;justify-content:space-between;"><span>Items</span><span id="billSub">Rs 0</span></div><div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><span>Rs 15</span></div><div style="display:flex;justify-content:space-between;margin-top:6px;font-weight:900;font-size:15px;color:#0C831F;"><span>Total</span><span id="billTot">Rs 0</span></div></div><button type="button" class="btn-g" onclick="zkPlaceOrder()">Place Order</button></div></div></div>
+  <div id="mOrders" class="modal"><div class="sheet"><div class="s-hd"><h3>My Orders</h3><button class="x" onclick="zkClose('mOrders')">✕</button></div><div id="bOrders" class="s-bd"></div></div></div>
+  <div id="mPin" class="modal"><div class="sheet sheet-sm"><div class="s-hd"><h3>Owner PIN</h3><button class="x" onclick="zkClose('mPin')">✕</button></div><div class="s-bd"><input id="inPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:20px;font-weight:800;letter-spacing:0.4em;" /><button type="button" class="btn-g" onclick="zkUnlock()">Unlock Panel</button></div></div></div>
+  <div id="mAdmin" class="modal"><div class="sheet"><div class="s-hd"><h3>Owner Dashboard</h3><div style="display:flex;gap:6px;"><button type="button" class="btn-r" onclick="zkLock()">Lock</button><button class="x" onclick="zkClose('mAdmin')">✕</button></div></div><div class="tabs"><button id="tOrd" type="button" class="tab active" onclick="zkTab('ord')">Orders</button><button id="tAdd" type="button" class="tab" onclick="zkTab('add')">Add Item</button><button id="tProf" type="button" class="tab" onclick="zkTab('prof')">Profit</button></div><div id="pOrd" class="s-bd"></div><div id="pAdd" class="s-bd" style="display:none;"><input id="addName" placeholder="Item name" style="margin-bottom:8px;" /><div class="two" style="margin-bottom:8px;"><input id="addPrice" type="number" placeholder="Price (Rs)" /><input id="addMrp" type="number" placeholder="MRP (Rs)" /></div><div class="two" style="margin-bottom:8px;"><input id="addUnit" placeholder="Unit (1 pc, 1 kg)" /><select id="addCat"><option>Fast Food</option><option>Kirana & Atta/Dal</option><option>Dairy & Bread</option><option>Snacks & Cold Drinks</option></select></div><input id="addImg" placeholder="Image URL (optional)" /><button type="button" class="btn-g" onclick="zkAddItem()">+ Add Product</button></div><div id="pProf" class="s-bd" style="display:none;"></div></div></div>
+
+  <script>
+    var ZK_PIN = "8285", ZK_FEE = 15;
+    var ZK_STAGES = ["Order Placed", "Packed", "Out for Delivery", "Delivered"];
+    var ZK_CATS = ["All", "Fast Food", "Kirana & Atta/Dal", "Dairy & Bread", "Snacks & Cold Drinks"];
+    var ZK_IMG = {
+      burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+      momos: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80",
+      fries: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=600&q=80",
+      atta: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+      dal: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
+      milk: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=600&q=80",
+      chips: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=600&q=80",
+      kirana: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80"
+    };
+    var ZK_ITEMS = [
+      { id: "1", name: "Crispy Veg Burger", price: 59, mrp: 79, unit: "1 pc", cat: "Fast Food", tag: "HOT", img: ZK_IMG.burger },
+      { id: "2", name: "Steamed Paneer Momos", price: 79, mrp: 99, unit: "8 pcs", cat: "Fast Food", tag: "10 MIN", img: ZK_IMG.momos },
+      { id: "3", name: "Peri Peri Fries", price: 55, mrp: 70, unit: "140 g", cat: "Fast Food", tag: "CRISP", img: ZK_IMG.fries },
+      { id: "4", name: "Sharbati Chakki Atta", price: 240, mrp: 265, unit: "5 kg", cat: "Kirana & Atta/Dal", tag: "KIRANA", img: ZK_IMG.atta },
+      { id: "5", name: "Toor Dal Premium", price: 1
